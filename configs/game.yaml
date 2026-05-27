@@ -1,0 +1,478 @@
+# Tune this file for the Windows Steam game you want to train.
+
+game:
+  name: "Hollow Knight Silksong"
+  # Optional helper field. The env does not require it, but utility scripts can
+  # use it to focus or find the game window.
+  window_title: "Hollow Knight Silksong"
+  # Optional but useful when the title matches multiple windows. This is the
+  # HWND printed by steam-rl-window-info. Re-check it after restarting the game.
+  window_id: 4395010
+  resume_key: "Escape"
+  focus_settle_seconds: 0.2
+  resume_settle_seconds: 0.5
+
+capture:
+  # "window" reads the game client area from game.window_id every frame.
+  # Use "region" only if you want to pin a fixed rectangle manually.
+  mode: "window"
+  region:
+    left: 0
+    top: 0
+    width: 1280
+    height: 720
+
+observation:
+  width: 84
+  height: 84
+  grayscale: true
+  frame_stack: 4
+
+control:
+  # Options: "sendinput", "dry_run".
+  backend: "sendinput"
+  target_step_seconds: 0.10
+  default_hold_seconds: 0.08
+  post_action_sleep_seconds: 0.02
+  key_map:
+    left: "Left"
+    right: "Right"
+    up: "Up"
+    down: "Down"
+    jump: "c"
+    attack: "x"
+    dash: "z"
+    heal: "a"
+    needelin: "s"
+    skill: "f"
+    enter: "Enter"
+    esc: "Escape"
+
+action_mask:
+  enabled: true
+  enforce: true
+  blocked_when_ground: ["down_attack"]
+
+ground_detection:
+  enabled: true
+  ground_region:
+    left_ratio: 0.05
+    right_ratio: 0.95
+    top_ratio: 0.62
+    bottom_ratio: 0.92
+  player_region:
+    left_ratio: 0.25
+    right_ratio: 0.75
+    top_ratio: 0.35
+    bottom_ratio: 0.92
+  grounded_tolerance_pixels: 32
+  foot_offset_ratio: 0.012
+  min_ground_confidence: 2.5
+  min_ground_edge_strength: 6.0
+  min_player_area_pixels: 30
+  ground_line_exclusion_pixels: 20
+  grounded_confirm_frames: 2
+  airborne_confirm_frames: 2
+
+actions:
+  - name: "noop"
+    hold_keys: []
+  - name: "left"
+    hold_keys: ["left"]
+  - name: "right"
+    hold_keys: ["right"]
+  - name: "up"
+    hold_keys: ["up"]
+  - name: "down"
+    hold_keys: ["down"]
+  - name: "jump"
+    hold_keys: ["jump"]
+  - name: "left_jump"
+    hold_keys: ["left", "jump"]
+  - name: "right_jump"
+    hold_keys: ["right", "jump"]
+  - name: "attack"
+    hold_keys: []
+    tap_keys: ["attack"]
+    step_seconds: 0.0
+  - name: "right_attack"
+    hold_keys: ["right"]
+    tap_keys: ["attack"]
+    step_seconds: 0.0
+  - name: "left_attack"
+    hold_keys: ["left"]
+    tap_keys: ["attack"]
+    step_seconds: 0.0
+  - name: "up_attack"
+    hold_keys: ["up"]
+    tap_keys: ["attack"]
+    step_seconds: 0.0
+  - name: "down_attack"
+    hold_keys: ["down"]
+    tap_keys: ["attack"]
+    step_seconds: 0.0
+  - name: "jump_attack"
+    hold_keys: ["jump"]
+    tap_keys: ["attack"]
+    step_seconds: 0.0
+  - name: "left_jump_attack"
+    hold_keys: ["left", "jump"]
+    tap_keys: ["attack"]
+    step_seconds: 0.0
+  - name: "right_jump_attack"
+    hold_keys: ["right", "jump"]
+    tap_keys: ["attack"]
+    step_seconds: 0.0
+  - name: "dash"
+    hold_keys: []
+    tap_keys: ["dash"]
+    step_seconds: 0.0
+  - name: "right_dash"
+    hold_keys: ["right"]
+    tap_keys: ["dash"]
+    step_seconds: 0.0
+  - name: "left_dash"
+    hold_keys: ["left"]
+    tap_keys: ["dash"]
+    step_seconds: 0.0
+  - name: "down_dash"
+    hold_keys: ["down"]
+    tap_keys: ["dash"]
+    step_seconds: 0.0
+  - name: "jump_dash"
+    hold_keys: ["jump"]
+    tap_keys: ["dash"]
+    step_seconds: 0.0
+  - name: "left_jump_dash"
+    hold_keys: ["left", "jump"]
+    tap_keys: ["dash"]
+    step_seconds: 0.0
+  - name: "right_jump_dash"
+    hold_keys: ["right", "jump"]
+    tap_keys: ["dash"]
+    step_seconds: 0.0
+  - name: "heal"
+    hold_keys: []
+    tap_keys: ["heal"]
+    step_seconds: 0.0
+  - name: "needelin"
+    hold_keys: []
+    tap_keys: ["needelin"]
+    step_seconds: 0.0
+  - name: "skill"
+    hold_keys: []
+    tap_keys: ["skill"]
+    step_seconds: 0.0
+  - name: "tool"
+    hold_keys: ["up"]
+    tap_keys: ["skill"]
+    step_seconds: 0.0
+
+
+reward:
+  # Game-time reward scaling. With target_step_seconds=0.10 and game_speed=1.0,
+  # each env step represents about 0.10 seconds of in-game time.
+  game_speed: 1.0
+  survival_reward_per_game_second: 0.05
+
+  boss_damage_total_reward: 30.0
+  hit_event_reward: 0.5
+  player_damage_penalty_per_health: -5.0
+  boss_kill_reward: 50.0
+  player_death_penalty: -30.0
+  timeout_penalty: -15.0
+
+  attack_whiff_penalty: -0.02
+  tool_whiff_penalty: -0.05
+  skill_whiff_penalty: -0.05
+  whiff_grace_game_seconds: 0.4
+  whiff_actions: ["attack", "tool", "skill"]
+
+  max_episode_steps: 6000
+
+  training_start:
+    enabled: true
+    signal: "player_health"
+    stable_frames: 3
+    max_seconds: 60.0
+    poll_seconds: 0.2
+    raise_on_timeout: true
+
+  episode_end:
+    enabled: true
+    success_signal: "boss_health_zero"
+    failure_signal: "player_health_zero"
+
+  player_health:
+    enabled: true
+    mode: "health_slots"
+    region:
+      left_ratio: 0.087
+      right_ratio: 0.35
+      top_ratio: 0.08
+      bottom_ratio: 0.18
+    threshold: 145
+    max_saturation: 140
+    min_component_area: 120
+    max_component_area_ratio: 0.08
+    slot_count: 10
+    slot_min_pixels: 120
+    slot_min_width: 10
+    slot_min_height: 16
+    slot_inner_margin_ratio: 0.12
+    visible_score_threshold: 1
+    damage_score_delta_threshold: 0.5
+    health_unit_score: 1
+    visual_zero_enabled: true
+    zero_score_threshold: 0.5
+    dead_when_missing_after_seen: true
+
+  boss_health:
+    enabled: true
+    mode: "horizontal_bar"
+    region:
+      left_ratio: 0.25
+      right_ratio: 0.75
+      top_ratio: 0.90
+      bottom_ratio: 0.97
+    threshold: 150
+    max_saturation: 120
+    min_component_area: 6
+    visible_score_threshold: 0.10
+    damage_score_delta_threshold: 0.002
+    bar_row_fill_threshold: 0.20
+    dead_value: 0
+    max_hp: 1800
+    require_digit_value_for_death: true
+    visual_zero_enabled: false
+    zero_score_threshold: 0.03
+    dead_when_missing_after_seen: false
+    # Success is based on the current HP number before "/" reading as 0.
+    # Add 0.png ... 9.png here to parse the boss HP number exactly.
+    digit_template_dir: "assets/boss_hp_digits"
+    digit_region:
+      left_ratio: 0.38
+      right_ratio: 0.62
+      top_ratio: 0.25
+      bottom_ratio: 0.95
+    digit_threshold: 215
+    digit_max_saturation: 120
+    digit_min_component_area: 6
+    digit_min_component_width: 2
+    digit_min_component_height: 6
+    digit_match_threshold: 0.55
+    strip_max_hp_suffix: true
+
+  red_damage:
+    enabled: true
+    mode: "damage_text"
+    requires_boss_health_visible: true
+    region:
+      left_ratio: 0.18
+      right_ratio: 0.96
+      top_ratio: 0.12
+      bottom_ratio: 0.86
+    hue_low_max: 12
+    hue_high_min: 166
+    min_saturation: 90
+    min_value: 120
+    min_red_area_pixels: 60
+    min_component_area: 8
+    max_component_area: 800
+    min_component_width: 2
+    max_component_width: 45
+    min_component_height: 8
+    max_component_height: 55
+    max_component_fill_ratio: 0.70
+    min_text_components: 2
+
+  # Optional template detector. Put a small screenshot of the game-over UI at
+  # this path and set threshold around 0.80-0.95 after testing.
+  game_over_template: null
+  game_over_threshold: 0.90
+  game_over_region: null
+  # Example:
+  # game_over_region:
+  #   left: 400
+  #   top: 250
+  #   width: 480
+  #   height: 200
+
+episode_flow:
+  enabled: true
+  poll_seconds: 0.2
+  default_timeout_seconds: 60.0
+  debug_dir: "runs/flow_debug"
+
+  episode_reset:
+    enabled: true
+    run_if:
+      type: "context"
+      key: "has_previous_episode"
+      equals: true
+    steps:
+      - name: "wait_after_player_death"
+        type: "wait"
+        seconds: 10.0
+        run_if:
+          type: "context"
+          key: "last_outcome"
+          equals: "player_dead"
+      - name: "open_pause_menu"
+        type: "tap"
+        keys: ["esc"]
+        hold_seconds: 0.05
+        after_seconds: 0.6
+      - name: "select_exit_to_menu"
+        type: "select_menu_item"
+        target_index: 2
+        item_count: 3
+        region:
+          left_ratio: 0.40
+          right_ratio: 0.60
+          top_ratio: 0.41
+          bottom_ratio: 0.62
+        threshold: 165
+        max_saturation: 120
+        min_value: 165
+        side_band_ratio: 0.38
+        min_selected_score: 20
+        hold_seconds: 0.05
+        repeat_after_seconds: 0.12
+        settle_seconds: 0.2
+      - name: "confirm_exit_to_menu"
+        type: "tap"
+        keys: ["enter"]
+        hold_seconds: 0.05
+        after_seconds: 0.8
+      - name: "select_save_and_exit_yes"
+        type: "select_menu_item"
+        target_index: 0
+        item_count: 2
+        region:
+          left_ratio: 0.42
+          right_ratio: 0.58
+          top_ratio: 0.48
+          bottom_ratio: 0.68
+        threshold: 165
+        max_saturation: 120
+        min_value: 165
+        side_band_ratio: 0.38
+        min_selected_score: 20
+        hold_seconds: 0.05
+        repeat_after_seconds: 0.12
+        settle_seconds: 0.2
+      - name: "confirm_save_and_exit_yes"
+        type: "tap"
+        keys: ["enter"]
+        hold_seconds: 0.05
+        after_seconds: 10.0
+
+  episode_start:
+    enabled: true
+    steps:
+      - name: "select_main_menu_start_game"
+        type: "select_menu_item"
+        target_index: 0
+        item_count: 5
+        region:
+          left_ratio: 0.38
+          right_ratio: 0.62
+          top_ratio: 0.54
+          bottom_ratio: 0.80
+        threshold: 165
+        max_saturation: 120
+        min_value: 165
+        side_band_ratio: 0.35
+        min_selected_score: 20
+        hold_seconds: 0.05
+        repeat_after_seconds: 0.12
+        settle_seconds: 0.2
+      - name: "main_menu_start_game"
+        type: "tap"
+        keys: ["enter"]
+        hold_seconds: 0.05
+        after_seconds: 1.0
+      - name: "move_selection_to_slot_1"
+        type: "tap"
+        keys: ["left"]
+        hold_seconds: 0.05
+        repeat: 4
+        repeat_after_seconds: 0.12
+        after_seconds: 0.2
+      - name: "move_selection_to_slot_4"
+        type: "tap"
+        keys: ["right"]
+        hold_seconds: 0.05
+        repeat: 3
+        repeat_after_seconds: 0.12
+        after_seconds: 0.2
+      - name: "load_slot_4"
+        type: "tap"
+        keys: ["enter"]
+        hold_seconds: 0.05
+        after_seconds: 10.0
+      - name: "move_right_until_dive_prompt"
+        type: "hold_until"
+        hold_keys: ["right"]
+        release_after: true
+        max_seconds: 120.0
+        until:
+          type: "bright_pixels"
+          region:
+            left_ratio: 0.38
+            right_ratio: 0.62
+            top_ratio: 0.32
+            bottom_ratio: 0.58
+          threshold: 185
+          max_saturation: 80
+          min_value: 185
+          min_area: 1600
+          stable_seconds: 0.4
+          poll_seconds: 0.1
+      - name: "enter_dive_prompt"
+        type: "tap"
+        keys: ["up"]
+        hold_seconds: 0.08
+        after_seconds: 1.0
+      - name: "wait_for_boss_intro_title"
+        type: "wait_until"
+        max_seconds: 240.0
+        until:
+          type: "bright_pixels"
+          region:
+            left_ratio: 0.15
+            right_ratio: 0.85
+            top_ratio: 0.20
+            bottom_ratio: 0.62
+          threshold: 185
+          max_saturation: 80
+          min_value: 185
+          min_area: 14000
+          stable_seconds: 0.8
+          poll_seconds: 0.2
+      - name: "wait_for_training_hud"
+        type: "wait_until"
+        max_seconds: 30.0
+        until:
+          type: "reward_signal"
+          signal: "player_health"
+          visible: true
+          stable_seconds: 1.0
+          poll_seconds: 0.2
+
+reset:
+  # First version: send a fixed key sequence.
+  # Tune this to your game's actual restart flow.
+  wait_before_seconds: 0.5
+  wait_after_seconds: 2.0
+  sequence:
+    - keys: ["esc"]
+      hold_seconds: 0.05
+      after_seconds: 0.3
+    - keys: ["r"]
+      hold_seconds: 0.05
+      after_seconds: 0.5
+    - keys: ["enter"]
+      hold_seconds: 0.05
+      after_seconds: 1.0

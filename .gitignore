@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+runs/debug/
+runs/logs/
+runs/models/
+!runs/.gitkeep
+!runs/logs/.gitkeep
+!runs/models/.gitkeep
+
+*.mp4
+*.avi
+*.mkv

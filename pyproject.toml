@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steam-rl"
+version = "0.1.0"
+description = "Minimal Steam game reinforcement learning loop with Gymnasium and PPO."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "gymnasium>=0.29",
+  "mss>=9.0",
+  "numpy>=1.24",
+  "opencv-python>=4.8",
+  "PyYAML>=6.0",
+  "sb3-contrib>=2.3",
+  "stable-baselines3>=2.3",
+  "tensorboard>=2.14",
+]
+
+[project.scripts]
+steam-rl-debug-capture = "steam_rl.debug_capture:main"
+steam-rl-debug-ground = "steam_rl.debug_ground:main"
+steam-rl-debug-reward = "steam_rl.debug_reward:main"
+steam-rl-test-action = "steam_rl.test_action:main"
+steam-rl-window-info = "steam_rl.window_info:main"
+steam-rl-random = "steam_rl.random_rollout:main"
+steam-rl-train-ppo = "steam_rl.train_ppo:main"
+steam-rl-flow = "steam_rl.episode_flow:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
