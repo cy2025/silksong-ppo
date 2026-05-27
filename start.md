@@ -23,3 +23,6 @@ steam-rl-test-action --config configs/game.yaml --action noop --repeat 1 --resum
 Measure-Command {
   steam-rl-test-action --config configs/game.yaml --action right_jump --repeat 50
 }
+
+
+steam-rl-train-ppo --config configs/game.yaml --timesteps 7000 --checkpoint-episodes 1 --checkpoint-dir runs/checkpoints_smoke --model-out runs/models/ppo_checkpoint_smoke --n-steps 64 --batch-size 64 --focus

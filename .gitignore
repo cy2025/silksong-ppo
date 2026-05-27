@@ -6,9 +6,11 @@ __pycache__/
 .mypy_cache/
 
 runs/debug/
+runs/checkpoints/*
 runs/logs/
 runs/models/
 !runs/.gitkeep
+!runs/checkpoints/.gitkeep
 !runs/logs/.gitkeep
 !runs/models/.gitkeep
 

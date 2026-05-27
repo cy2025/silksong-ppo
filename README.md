@@ -198,6 +198,21 @@ steam-rl-random --config configs/game.yaml --episodes 3 --resume
 steam-rl-train-ppo --config configs/game.yaml --timesteps 100000 --focus
 ```
 
+默认每 10 局会在 `runs/checkpoints/` 保存一次 checkpoint，并同步更新一个 `ppo_first_loop_latest.zip`：
+
+```text
+runs/checkpoints/ppo_first_loop_episode_000010_steps_60000.zip
+runs/checkpoints/ppo_first_loop_latest.zip
+```
+
+从最近的 checkpoint 继续训练：
+
+```powershell
+steam-rl-train-ppo --config configs/game.yaml --timesteps 100000 --load-model runs/checkpoints/ppo_first_loop_latest.zip --resume
+```
+
+如果要从 checkpoint 继续训练并调整 PPO 超参，加上 `--override-hparams`，再传新的 `--learning-rate` / `--n-steps` / `--batch-size`。
+
 TensorBoard：
 
 ```powershell
